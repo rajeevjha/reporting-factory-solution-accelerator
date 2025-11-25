@@ -1,0 +1,2 @@
+report_id,report_name,description,enabled,base_object,filter_clause,metrics_sql,output_format,output_object,certification_required
+daily_metrics_example,Daily Metrics Example,"Daily metrics per customer (example only)",true,rf_dev.usage_reporting.rf_daily_metrics,event_date >= date_sub(current_date(), 1),"SELECT customer_id, event_date, total_amount, avg_fraud_score FROM base_view",DELTA,rf_dev.usage_reporting.rep_daily_metrics_example,true

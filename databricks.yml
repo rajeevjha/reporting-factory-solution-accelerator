@@ -1,0 +1,87 @@
+bundle:
+  name: reporting-factory-solution-accelerator
+
+variables:
+  uc_catalog:
+    description: "Unity Catalog catalog to use for this bundle"
+    default: "rf_dev"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://<your-dev-workspace>.cloud.databricks.com
+    variables:
+      uc_catalog: "rf_dev"
+
+  prod:
+    mode: production
+    workspace:
+      host: https://<your-prod-workspace>.cloud.databricks.com
+    variables:
+      uc_catalog: "rf_prod"
+
+resources:
+  pipelines:
+    ingestion:
+      name: "rf_ingestion"
+      catalog: ${var.uc_catalog}
+      target: "foundation_ingestion"
+      libraries:
+        - notebook:
+            path: "./pipelines/ingestion.py"
+      configuration:
+        "pipelines.use.new.execution.engine": "true"
+
+    enrichment:
+      name: "rf_enrichment"
+      catalog: ${var.uc_catalog}
+      target: "foundation_enrichment"
+      libraries:
+        - notebook:
+            path: "./pipelines/enrichment.py"
+
+    data_validation:
+      name: "rf_data_validation"
+      catalog: ${var.uc_catalog}
+      target: "foundation_validation"
+      libraries:
+        - notebook:
+            path: "./pipelines/data_validation.py"
+
+    report_generation_layer:
+      name: "rf_report_generation_layer"
+      catalog: ${var.uc_catalog}
+      target: "usage_reporting"
+      libraries:
+        - notebook:
+            path: "./pipelines/report_generation.py"
+
+  jobs:
+    report_generation:
+      name: "rf_report_generation"
+      tasks:
+        - task_key: "report_generation_task"
+          notebook_task:
+            notebook_path: "./notebooks/report_generation.py"
+          existing_cluster_id: "<cluster-id-or-remove-and-add-new_cluster>"
+          libraries: []
+
+    report_certification:
+      name: "rf_report_certification"
+      tasks:
+        - task_key: "report_certification_task"
+          notebook_task:
+            notebook_path: "./notebooks/report_certification.py"
+          existing_cluster_id: "<cluster-id-or-remove-and-add-new_cluster>"
+          libraries: []
+
+    report_notification_distribution:
+      name: "rf_report_notification_distribution"
+      tasks:
+        - task_key: "report_notification_distribution_task"
+          notebook_task:
+            notebook_path: "./notebooks/report_notification_distribution.py"
+          existing_cluster_id: "<cluster-id-or-remove-and-add-new_cluster>"
+          libraries: []

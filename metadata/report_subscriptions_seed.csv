@@ -1,0 +1,2 @@
+report_id,recipient,channel,frequency
+daily_metrics_example,risk-team@example.com,EMAIL,DAILY
